@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annie的每日讀書計劃表</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card: #ffffff;
+      --text: #3d403d;
+      --muted: #7a807a;
+      --border: #ebe6dc;
+      --sage: #7fa68a;
+      --sage-soft: #eef5f0;
+      --lavender: #9b8ec7;
+      --lavender-soft: #f3f0fa;
+      --peach: #e89b7c;
+      --peach-soft: #fdf2ec;
+      --sky: #7aa8c7;
+      --sky-soft: #edf5fa;
+      --amber: #d9a05b;
+      --amber-soft: #fcf5ea;
+      --rose: #d9828b;
+      --rose-soft: #fceff1;
+      --shadow: 0 4px 16px rgba(61, 64, 61, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* 頂部雲端同步列 */
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+    }
+
+    .sync-left, .sync-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #bbb;
+      display: inline-block;
+    }
+    .status-dot.online { background: #5cb874; }
+    .status-dot.syncing { background: #e6a23c; animation: pulse 1s infinite; }
+    .status-dot.offline { background: #e06c75; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .code-badge {
+      background: var(--lavender-soft);
+      color: #5e508c;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+    }
+
+    .sync-input {
+      width: 112px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* 按鈕樣式 */
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary { background: var(--sage); color: #fff; }
+    .btn-primary:hover { background: #6b9477; }
+    .btn-soft { background: var(--sage-soft); color: #456850; }
+    .btn-soft:hover { background: #e0ede4; }
+    .btn-lavender { background: var(--lavender-soft); color: #5e508c; }
+    .btn-lavender:hover { background: #e6dff7; }
+    .btn-peach { background: var(--peach-soft); color: #a85a3b; }
+    .btn-peach:hover { background: #f9e4d9; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f7f4ee; }
+    .btn-active { background: var(--text); color: #fff; }
+
+    /* 主標題區 */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .title-group p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 段考倒數卡片 */
+    .exam-card {
+      background: linear-gradient(135deg, #f5f1fb 0%, #fdf3ee 100%);
+      border: 1px solid #eadff5;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .exam-info h2 {
+      font-size: 17px;
+      color: #544580;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exam-note {
+      font-size: 13px;
+      color: #706687;
+      margin-top: 3px;
+    }
+    .exam-encourage {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.75);
+      color: #6b589c;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .exam-countdown-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .countdown-num {
+      background: #fff;
+      border: 1px solid #e7dcf5;
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .countdown-num .big {
+      font-size: 24px;
+      font-weight: 800;
+      color: #d46a4c;
+      line-height: 1.1;
+    }
+    .countdown-num .small {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 家長模式摘要列 */
+    .parent-banner {
+      display: none;
+      background: var(--amber-soft);
+      border: 1px solid #f0dbb8;
+      color: #855b23;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    body.parent-mode .parent-banner {
+      display: flex;
+    }
+
+    /* 週次導覽與進度條 */
+    .week-progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .week-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .week-range {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #f0ece3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sage), #9cc4a7);
+      width: 0%;
+      transition: width 0.35s ease;
+      border-radius: 999px;
+    }
+
+    /* 每日卡片格線 */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .day-card.is-today {
+      border: 2px solid var(--sage);
+      background: #fbfefb;
+    }
+
+    .day-card.hidden-day {
+      display: none;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .day-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .today-pill {
+      font-size: 11px;
+      background: var(--sage);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .day-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #faf8f4;
+      border: 1px solid #f0ece4;
+      transition: background 0.15s ease;
+    }
+    .task-item.done {
+      background: #f2f7f3;
+      border-color: #dcebe0;
+      opacity: 0.78;
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--sage);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .task-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .subject-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .sub-國文 { background: var(--rose-soft); color: #a84c57; }
+    .sub-英文 { background: var(--lavender-soft); color: #5e508c; }
+    .sub-數學 { background: var(--sky-soft); color: #3d6d8f; }
+    .sub-自然 { background: var(--sage-soft); color: #3e6b4c; }
+    .sub-社會 { background: var(--amber-soft); color: #916224; }
+    .sub-作業 { background: var(--peach-soft); color: #a85a3b; }
+    .sub-其他 { background: #efefef; color: #555; }
+
+    .task-time {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .task-text {
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0.45;
+      transition: opacity 0.15s;
+    }
+    .task-item:hover .task-actions,
+    body.parent-mode .task-actions {
+      opacity: 1;
+    }
+    .icon-btn {
+      background: transparent;
+      padding: 3px 5px;
+      font-size: 13px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .icon-btn:hover { background: #e8e4dc; color: var(--text); }
+
+    .add-task-btn {
+      margin-top: 10px;
+      width: 100%;
+      justify-content: center;
+      background: transparent;
+      border: 1px dashed #cfc9bc;
+      color: var(--muted);
+      padding: 7px;
+      font-size: 12.5px;
+    }
+    .add-task-btn:hover {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: #456850;
+    }
+
+    /* 彈窗 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 38, 35, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #333633;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 慶祝彩帶畫布 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1500;
+    }
+
+    /* 列印專用元素（平常隱藏） */
+    .print-only { display: none; }
+
+    /* ========== A4 橫式單頁列印樣式 ========== */
+    @page {
+      size: A4 landscape;
+      margin: 7mm 8mm;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, .sync-bar, .header, .exam-card, .parent-banner,
+      .week-progress-card, .task-actions, .add-task-btn, .toast, #confettiCanvas {
+        display: none !important;
+      }
+      .print-only { display: block !important; }
+
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 1.5px solid #7fa68a;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+      .print-header h1 {
+        font-size: 16px;
+        color: #2f332f;
+      }
+      .print-header-right {
+        text-align: right;
+        font-size: 10px;
+        color: #555;
+      }
+
+      .days-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 6px !important;
+      }
+
+      .day-card, .day-card.hidden-day {
+        display: flex !important;
+        border: 1px solid #d8d3c8 !important;
+        border-radius: 8px !important;
+        padding: 6px 7px !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        page-break-inside: avoid;
+        min-height: 76mm;
+      }
+
+      .day-header {
+        padding-bottom: 4px !important;
+        margin-bottom: 5px !important;
+      }
+      .day-title { font-size: 11.5px !important; }
+      .today-pill { display: none !important; }
+      .day-meta { font-size: 9.5px !important; }
+
+      .task-list { gap: 4px !important; }
+      .task-item {
+        padding: 3px 5px !important;
+        gap: 5px !important;
+        background: #faf9f6 !important;
+        border: 0.5px solid #e6e2d8 !important;
+        border-radius: 5px !important;
+      }
+      .task-checkbox {
+        width: 11px !important;
+        height: 11px !important;
+        margin-top: 1px !important;
+      }
+      .subject-tag {
+        font-size: 8.5px !important;
+        padding: 0 4px !important;
+      }
+      .task-time { font-size: 8.5px !important; }
+      .task-text { font-size: 9.5px !important; line-height: 1.3 !important; }
+
+      .print-notes-card {
+        display: flex !important;
+        flex-direction: column;
+        border: 1px dashed #b9b2a3;
+        border-radius: 8px;
+        padding: 6px 8px;
+        min-height: 76mm;
+      }
+      .print-notes-card h3 {
+        font-size: 11.5px;
+        margin-bottom: 6px;
+        color: #544580;
+        border-bottom: 1px dashed #e0dbe8;
+        padding-bottom: 3px;
+      }
+      .note-lines {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .note-line {
+        border-bottom: 0.6px dotted #ccc;
+        height: 16px;
+      }
+
+      .print-footer {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px;
+        padding-top: 4px;
+        border-top: 1px solid #ddd;
+        font-size: 10px;
+        color: #444;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <!-- 雲端同步列 -->
+    <div class="sync-bar no-print">
+      <div class="sync-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">初始化中...</span>
+        <span>家庭同步代碼：</span>
+        <span class="code-badge" id="familyCodeDisplay">------</span>
+        <button class="btn-lavender" id="copyLinkBtn">🔗 複製分享連結</button>
+        <button class="btn-outline" id="manualSyncBtn">🔄 立即同步</button>
+      </div>
+      <div class="sync-right">
+        <input type="text" id="switchCodeInput" class="sync-input" maxlength="6" placeholder="輸入6碼代碼" />
+        <button class="btn-soft" id="switchCodeBtn">切換</button>
+      </div>
+    </div>
+
+    <!-- 主標題與功能列 -->
+    <div class="header no-print">
+      <div class="title-group">
+        <h1>Annie的每日讀書計劃表</h1>
+        <p>國一課後 3～4 小時自主學習 Checklist・雲端同步版</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn-outline" id="modeToggleBtn">🎒 學生打卡模式</button>
+        <button class="btn-outline" id="viewToggleBtn">📅 顯示全週</button>
+        <button class="btn-peach" id="printBtn">🖨️ 列印 / 匯出 A4</button>
+      </div>
+    </div>
+
+    <!-- 家長模式摘要列 -->
+    <div class="parent-banner no-print" id="parentBanner">
+      <span>👨‍👩‍👧 <strong>家長編輯模式已開啟</strong>：可直接新增、編輯或刪除每日任務，儲存後自動同步至雲端。</span>
+      <span id="todaySummaryText">今日進度：0 / 0 (0%)</span>
+    </div>
+
+    <!-- 段考倒數卡片 -->
+    <div class="exam-card no-print">
+      <div class="exam-info">
+        <h2>🎯 <span id="examTitleDisplay">第二次段考</span></h2>
+        <div class="exam-note" id="examNoteDisplay">範圍：國文 L4-L6、英文 U3-U4、數學 2-1~2-4</div>
+        <div class="exam-encourage" id="examEncourage">穩紮穩打，每天進步一點點！</div>
+      </div>
+      <div class="exam-countdown-box">
+        <div class="countdown-num">
+          <div class="big" id="examCountdownValue">-- 天</div>
+          <div class="small" id="examDateDisplay">未設定日期</div>
+        </div>
+        <button class="btn-outline" id="editExamBtn">✏️ 設定段考</button>
+      </div>
+    </div>
+
+    <!-- 週次導覽與進度條 -->
+    <div class="week-progress-card no-print">
+      <div class="week-nav">
+        <div style="display:flex; gap:6px;">
+          <button class="btn-outline" id="prevWeekBtn">◀ 上一週</button>
+          <button class="btn-soft" id="thisWeekBtn">回到本週</button>
+          <button class="btn-outline" id="nextWeekBtn">下一週 ▶</button>
+        </div>
+        <div class="week-range" id="weekRangeText">載入中...</div>
+      </div>
+      <div class="progress-header">
+        <span>本週學習總進度</span>
+        <span id="weekProgressText">0 / 0 項完成（0%）</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="weekProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- 列印專用頁首 -->
+    <div class="print-only print-header">
+      <div>
+        <h1>Annie的每日讀書計劃表</h1>
+        <div id="printWeekRange" style="font-size:10.5px; color:#555;"></div>
+      </div>
+      <div class="print-header-right">
+        <div id="printExamInfo" style="font-weight:700; color:#544580;"></div>
+        <div id="printExamNote"></div>
+      </div>
+    </div>
+
+    <!-- 週一至週日卡片容器 -->
+    <div class="days-grid" id="daysGrid"></div>
+
+    <!-- 列印專用頁尾 -->
+    <div class="print-only print-footer">
+      <div id="printFooterProgress">本週進度：0 / 0 項</div>
+      <div>家長鼓勵欄：____________________________________</div>
+      <div>家長簽名：________________</div>
+    </div>
+  </div>
+
+  <!-- 新增/編輯任務彈窗 -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <h3 id="taskModalTitle">新增學習任務</h3>
+      <div class="form-group">
+        <label>科目分類</label>
+        <select id="taskSubjectInput">
+          <option value="作業">作業</option>
+          <option value="國文">國文</option>
+          <option value="英文">英文</option>
+          <option value="數學">數學</option>
+          <option value="自然">自然</option>
+          <option value="社會">社會</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>建議時段（選填）</label>
+        <input type="text" id="taskTimeInput" placeholder="例如：18:30-19:20" />
+      </div>
+      <div class="form-group">
+        <label>任務內容</label>
+        <input type="text" id="taskTextInput" placeholder="例如：數學講義 2-3 練習題 10 題" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-outline" id="cancelTaskBtn">取消</button>
+        <button class="btn-primary" id="saveTaskBtn">儲存任務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定段考彈窗 -->
+  <div class="modal-backdrop" id="examModal">
+    <div class="modal">
+      <h3>設定段考倒數</h3>
+      <div class="form-group">
+        <label>考試名稱</label>
+        <input type="text" id="examNameInput" placeholder="例如：第二次段考" />
+      </div>
+      <div class="form-group">
+        <label>考試日期</label>
+        <input type="date" id="examDateInput" />
+      </div>
+      <div class="form-group">
+        <label>範圍備註</label>
+        <input type="text" id="examNoteInput" placeholder="例如：國文 L4-L6、英文 U3-U4" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-outline" id="cancelExamBtn">取消</button>
+        <button class="btn-primary" id="saveExamBtn">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxJgI37MOIH1B3JEln8jtsEVTKM0jIQaicOV14-oJVrZZG67ap_HRWgbDkX-_WYW2l6/exec';
+
+    const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+
+    // 預設國一 3~4 小時課後功課表
+    function createDefaultWeekTasks() {
+      return [
+        [ // 週一
+          { id: uid(), subject: '作業', time: '17:30-18:20', text: '完成今日學校聯絡簿與各科作業', done: false },
+          { id: uid(), subject: '英文', time: '19:10-19:50', text: '背誦本課單字 15 個＋朗讀課文 2 遍', done: false },
+          { id: uid(), subject: '數學', time: '20:00-20:50', text: '複習今日數學進度＋講義練習 8 題', done: false },
+          { id: uid(), subject: '國文', time: '21:00-21:30', text: '整理課文注釋與形音義筆記', done: false }
+        ],
+        [ // 週二
+          { id: uid(), subject: '作業', time: '17:30-18:20', text: '完成今日學校作業與訂正考卷', done: false },
+          { id: uid(), subject: '自然', time: '19:10-19:50', text: '整理生物重點圖表＋完成評量 1 回', done: false },
+          { id: uid(), subject: '數學', time: '20:00-20:50', text: '數學課後練習＋錯題重算 5 題', done: false },
+          { id: uid(), subject: '英文', time: '21:00-21:30', text: '聽力練習 15 分鐘＋文法句型複習', done: false }
+        ],
+        [ // 週三
+          { id: uid(), subject: '作業', time: '17:30-18:20', text: '完成今日學校作業', done: false },
+          { id: uid(), subject: '社會', time: '19:10-19:50', text: '地理/歷史重點時間軸與地圖複習', done: false },
+          { id: uid(), subject: '數學', time: '20:00-20:50', text: '數學單元進階題練習', done: false },
+          { id: uid(), subject: '國文', time: '21:00-21:30', text: '閱讀測驗 2 篇＋成語 5 則', done: false }
+        ],
+        [ // 週四
+          { id: uid(), subject: '作業', time: '17:30-18:20', text: '完成今日學校作業與考卷訂正', done: false },
+          { id: uid(), subject: '英文', time: '19:10-19:50', text: '抽背本週單字＋完成英習/評量', done: false },
+          { id: uid(), subject: '自然', time: '20:00-20:50', text: '複習本週自然實驗與觀念題', done: false },
+          { id: uid(), subject: '社會', time: '21:00-21:30', text: '公民重點整理＋選擇題練習', done: false }
+        ],
+        [ // 週五
+          { id: uid(), subject: '作業', time: '17:30-18:30', text: '優先完成週末學校作業（減輕假日負擔）', done: false },
+          { id: uid(), subject: '數學', time: '19:20-20:10', text: '整理本週數學錯題本並重新演練', done: false },
+          { id: uid(), subject: '英文', time: '20:20-21:00', text: '總複習本週英文單字與片語', done: false }
+        ],
+        [ // 週六
+          { id: uid(), subject: '數學', time: '09:30-10:30', text: '本週數學單元總複習測驗 1 回', done: false },
+          { id: uid(), subject: '自然', time: '10:40-11:30', text: '自然科重點回顧與錯題檢討', done: false },
+          { id: uid(), subject: '社會', time: '14:30-15:20', text: '社會科三科進度統整與評量', done: false },
+          { id: uid(), subject: '國文', time: '15:30-16:20', text: '默寫古文/詩詞＋文意理解練習', done: false }
+        ],
+        [ // 週日
+          { id: uid(), subject: '作業', time: '10:00-11:00', text: '檢查並收尾所有學校作業與簽名', done: false },
+          { id: uid(), subject: '英文', time: '14:00-14:50', text: '預習下週英文課文與單字', done: false },
+          { id: uid(), subject: '其他', time: '15:00-15:40', text: '整理書包、下週考試提醒與錯題回顧', done: false }
+        ]
+      ];
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function generateFamilyCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getMonday(date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateMD(date) {
+      return `${date.getMonth() + 1}/${date.getDate()}`;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    // 狀態管理
+    let familyCode = '';
+    let currentMonday = getMonday(new Date());
+    let isParentMode = false;
+    let onlyToday = false;
+    let isSaving = false;
+    let saveTimer = null;
+
+    let appData = {
+      exam: {
+        name: '第二次段考',
+        date: formatDateYMD(addDays(new Date(), 21)),
+        note: '範圍：國文、英文、數學、自然、社會'
+      },
+      weeks: {}
+    };
+
+    // 編輯任務暫存
+    let editingTarget = null; // { weekKey, dayIndex, taskId }
+
+    function initFamilyCode() {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = (params.get('code') || '').trim().toUpperCase();
+      if (/^[A-Z0-9]{6}$/.test(urlCode)) {
+        familyCode = urlCode;
+        localStorage.setItem('annie_family_code', familyCode);
+      } else {
+        let saved = localStorage.getItem('annie_family_code');
+        if (!saved || !/^[A-Z0-9]{6}$/.test(saved)) {
+          saved = generateFamilyCode();
+          localStorage.setItem('annie_family_code', saved);
+        }
+        familyCode = saved;
+      }
+      document.getElementById('familyCodeDisplay').textContent = familyCode;
+      updateUrlCode(familyCode);
+    }
+
+    function updateUrlCode(code) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('code', code);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot ' + state;
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function isGasConfigured() {
+      return GAS_URL && GAS_URL.startsWith('https://script.google.com/');
+    }
+
+    function getLocalKey() {
+      return `annie_study_data_${familyCode}`;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(getLocalKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.weeks) appData = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(getLocalKey(), JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    async function fetchFromCloud(silent = false) {
+      loadLocal();
+      ensureCurrentWeek();
+      renderAll();
+
+      if (!isGasConfigured()) {
+        setSyncStatus('offline', '本機模式（尚未填入 GAS 網址）');
+        return;
+      }
+
+      if (!silent) setSyncStatus('syncing', '正在從雲端同步...');
+      try {
+        const res = await fetch(`${GAS_URL}?code=${encodeURIComponent(familyCode)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok && json.found && json.data) {
+          appData = json.data;
+          if (!appData.weeks) appData.weeks = {};
+          saveLocal();
+          ensureCurrentWeek();
+          renderAll();
+          setSyncStatus('online', '雲端已同步');
+        } else if (json.ok && !json.found) {
+          // 雲端尚無此代碼資料，將目前預設課表上傳建立
+          await pushToCloud();
+        } else {
+          setSyncStatus('offline', '雲端同步異常');
+        }
+      } catch (err) {
+        setSyncStatus('offline', '離線模式（暫存於本機）');
+      }
+    }
+
+    function scheduleSave() {
+      saveLocal();
+      if (!isGasConfigured()) return;
+      setSyncStatus('syncing', '儲存中...');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        pushToCloud();
+      }, 500);
+    }
+
+    async function pushToCloud() {
+      if (!isGasConfigured()) return;
+      isSaving = true;
+      setSyncStatus('syncing', '同步至雲端...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ code: familyCode, data: appData })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          setSyncStatus('online', '雲端已同步');
+        } else {
+          setSyncStatus('offline', '雲端儲存失敗');
+        }
+      } catch (err) {
+        setSyncStatus('offline', '離線（已存於本機）');
+      } finally {
+        isSaving = false;
+      }
+    }
+
+    function getCurrentWeekKey() {
+      return formatDateYMD(currentMonday);
+    }
+
+    function ensureCurrentWeek() {
+      const key = getCurrentWeekKey();
+      if (!appData.weeks[key]) {
+        appData.weeks[key] = createDefaultWeekTasks();
+      }
+    }
+
+    // 渲染段考倒數
+    function renderExam() {
+      const exam = appData.exam || { name: '段考', date: '', note: '' };
+      document.getElementById('examTitleDisplay').textContent = exam.name || '段考倒數';
+      document.getElementById('examNoteDisplay').textContent = exam.note || '尚未填寫考試範圍';
+
+      const valEl = document.getElementById('examCountdownValue');
+      const dateEl = document.getElementById('examDateDisplay');
+      const encEl = document.getElementById('examEncourage');
+
+      let printExamSummary = `${exam.name || '段考'}`;
+
+      if (!exam.date) {
+        valEl.textContent = '-- 天';
+        dateEl.textContent = '點擊設定日期';
+        encEl.textContent = '設定段考日期，更有方向感！';
+      } else {
+        dateEl.textContent = `考試日：${exam.date}`;
+        const target = new Date(exam.date + 'T08:00:00');
+        const now = new Date();
+        const diffMs = target - now;
+
+        if (diffMs <= 0) {
+          valEl.textContent = '就是今天！';
+          encEl.textContent = '深呼吸、細心作答，Annie 加油！';
+          printExamSummary += `（${exam.date}・考試加油！）`;
+        } else {
+          const totalMins = Math.floor(diffMs / 60000);
+          const days = Math.floor(totalMins / (60 * 24));
+          const hours = Math.floor((totalMins % (60 * 24)) / 60);
+          const mins = totalMins % 60;
+
+          if (days < 3) {
+            valEl.textContent = `${days}天 ${hours}時 ${mins}分`;
+            encEl.textContent = '最後衝刺階段！把錯題再看一遍，早點休息喔！';
+          } else if (days <= 10) {
+            valEl.textContent = `剩 ${days} 天`;
+            encEl.textContent = '進入倒數衝刺期，照著計畫表走就很穩！';
+          } else {
+            valEl.textContent = `剩 ${days} 天`;
+            encEl.textContent = '每天踏實完成一點點，段考就能輕鬆應對！';
+          }
+          printExamSummary += `（${exam.date}・倒數 ${days} 天）`;
+        }
+      }
+
+      document.getElementById('printExamInfo').textContent = printExamSummary;
+      document.getElementById('printExamNote').textContent = exam.note || '';
+    }
+
+    // 渲染每週課表
+    function renderAll() {
+      ensureCurrentWeek();
+      renderExam();
+
+      const weekKey = getCurrentWeekKey();
+      const weekTasks = appData.weeks[weekKey];
+      const sunday = addDays(currentMonday, 6);
+      const rangeStr = `${formatDateYMD(currentMonday)} ～ ${formatDateYMD(sunday)}`;
+      document.getElementById('weekRangeText').textContent = rangeStr;
+      document.getElementById('printWeekRange').textContent = `週次：${rangeStr}`;
+
+      const todayStr = formatDateYMD(new Date());
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = '';
+
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let todayTotal = 0;
+      let todayDone = 0;
+
+      weekTasks.forEach((tasks, dayIdx) => {
+        const dayDate = addDays(currentMonday, dayIdx);
+        const dayStr = formatDateYMD(dayDate);
+        const isToday = dayStr === todayStr;
+
+        const dTotal = tasks.length;
+        const dDone = tasks.filter(t => t.done).length;
+        totalTasks += dTotal;
+        doneTasks += dDone;
+        if (isToday) {
+          todayTotal = dTotal;
+          todayDone = dDone;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'day-card' + (isToday ? ' is-today' : '') + (onlyToday && !isToday ? ' hidden-day' : '');
+
+        card.innerHTML = `
+          <div class="day-header">
+            <div class="day-title">
+              <span>${DAY_NAMES[dayIdx]}</span>
+              <span style="font-weight:500; color:var(--muted); font-size:13px;">${formatDateMD(dayDate)}</span>
+              ${isToday ? '<span class="today-pill">今天</span>' : ''}
+            </div>
+            <div class="day-meta">${dDone}/${dTotal}</div>
+          </div>
+          <ul class="task-list"></ul>
+          <button class="add-task-btn" data-day="${dayIdx}">＋ 新增任務</button>
+        `;
+
+        const ul = card.querySelector('.task-list');
+        tasks.forEach(task => {
+          const li = document.createElement('li');
+          li.className = 'task-item' + (task.done ? ' done' : '');
+          li.innerHTML = `
+            <input type="checkbox" class="task-checkbox" ${task.done ? 'checked' : ''} />
+            <div class="task-body">
+              <div class="task-top">
+                <span class="subject-tag sub-${escapeHtml(task.subject)}">${escapeHtml(task.subject)}</span>
+                ${task.time ? `<span class="task-time">${escapeHtml(task.time)}</span>` : ''}
+              </div>
+              <div class="task-text">${escapeHtml(task.text)}</div>
+            </div>
+            <div class="task-actions">
+              <button class="icon-btn edit-btn" title="編輯">✏️</button>
+              <button class="icon-btn del-btn" title="刪除">🗑️</button>
+            </div>
+          `;
+
+          li.querySelector('.task-checkbox').addEventListener('change', (e) => {
+            task.done = e.target.checked;
+            renderAll();
+            scheduleSave();
+            if (task.done) {
+              const nowDayDone = tasks.every(t => t.done);
+              const nowWeekDone = weekTasks.flat().every(t => t.done);
+              if (nowWeekDone && totalTasks > 0) {
+                celebrate('🎉 太棒了！本週學習計畫 100% 全部完成！');
+              } else if (nowDayDone && tasks.length > 0) {
+                celebrate(`✨ ${DAY_NAMES[dayIdx]}的讀書任務全部完成囉！`);
+              }
+            }
+          });
+
+          li.querySelector('.edit-btn').addEventListener('click', () => {
+            openTaskModal(weekKey, dayIdx, task);
+          });
+
+          li.querySelector('.del-btn').addEventListener('click', () => {
+            if (confirm(`確定要刪除「${task.text}」嗎？`)) {
+              appData.weeks[weekKey][dayIdx] = tasks.filter(t => t.id !== task.id);
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          ul.appendChild(li);
+        });
+
+        card.querySelector('.add-task-btn').addEventListener('click', () => {
+          openTaskModal(weekKey, dayIdx, null);
+        });
+
+        grid.appendChild(card);
+      });
+
+      // 列印專用第 8 格：本週備忘與錯題筆記
+      const notesCard = document.createElement('div');
+      notesCard.className = 'print-only print-notes-card';
+      notesCard.innerHTML = `
+        <h3>📝 本週備忘與錯題筆記</h3>
+        <div class="note-lines">
+          ${'<div class="note-line"></div>'.repeat(11)}
+        </div>
+      `;
+      grid.appendChild(notesCard);
+
+      // 更新本週進度條
+      const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('weekProgressText').textContent = `${doneTasks} / ${totalTasks} 項完成（${pct}%）`;
+      document.getElementById('weekProgressFill').style.width = `${pct}%`;
+      document.getElementById('printFooterProgress').textContent = `本週進度：${doneTasks} / ${totalTasks} 項（${pct}%）`;
+
+      // 更新家長模式今日摘要
+      const tPct = todayTotal === 0 ? 0 : Math.round((todayDone / todayTotal) * 100);
+      document.getElementById('todaySummaryText').textContent =
+        todayTotal > 0 ? `今日進度：${todayDone} / ${todayTotal} (${tPct}%)` : '本週檢視不含今天';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 任務彈窗邏輯
+    function openTaskModal(weekKey, dayIndex, task) {
+      editingTarget = { weekKey, dayIndex, taskId: task ? task.id : null };
+      document.getElementById('taskModalTitle').textContent = task ? '編輯學習任務' : `新增 ${DAY_NAMES[dayIndex]} 任務`;
+      document.getElementById('taskSubjectInput').value = task ? task.subject : '作業';
+      document.getElementById('taskTimeInput').value = task ? (task.time || '') : '';
+      document.getElementById('taskTextInput').value = task ? task.text : '';
+      document.getElementById('taskModal').classList.add('open');
+      document.getElementById('taskTextInput').focus();
+    }
+
+    document.getElementById('cancelTaskBtn').addEventListener('click', () => {
+      document.getElementById('taskModal').classList.remove('open');
+    });
+
+    document.getElementById('saveTaskBtn').addEventListener('click', () => {
+      const subject = document.getElementById('taskSubjectInput').value;
+      const time = document.getElementById('taskTimeInput').value.trim();
+      const text = document.getElementById('taskTextInput').value.trim();
+      if (!text) {
+        showToast('請輸入任務內容');
+        return;
+      }
+      const list = appData.weeks[editingTarget.weekKey][editingTarget.dayIndex];
+      if (editingTarget.taskId) {
+        const target = list.find(t => t.id === editingTarget.taskId);
+        if (target) {
+          target.subject = subject;
+          target.time = time;
+          target.text = text;
+        }
+      } else {
+        list.push({ id: uid(), subject, time, text, done: false });
+      }
+      document.getElementById('taskModal').classList.remove('open');
+      renderAll();
+      scheduleSave();
+      showToast('已儲存任務');
+    });
+
+    // 段考設定彈窗
+    document.getElementById('editExamBtn').addEventListener('click', () => {
+      const exam = appData.exam || {};
+      document.getElementById('examNameInput').value = exam.name || '';
+      document.getElementById('examDateInput').value = exam.date || '';
+      document.getElementById('examNoteInput').value = exam.note || '';
+      document.getElementById('examModal').classList.add('open');
+    });
+
+    document.getElementById('cancelExamBtn').addEventListener('click', () => {
+      document.getElementById('examModal').classList.remove('open');
+    });
+
+    document.getElementById('saveExamBtn').addEventListener('click', () => {
+      appData.exam = {
+        name: document.getElementById('examNameInput').value.trim() || '段考',
+        date: document.getElementById('examDateInput').value,
+        note: document.getElementById('examNoteInput').value.trim()
+      };
+      document.getElementById('examModal').classList.remove('open');
+      renderExam();
+      scheduleSave();
+      showToast('已更新段考倒數');
+    });
+
+    // 工具列事件
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      currentMonday = addDays(currentMonday, -7);
+      renderAll();
+    });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      currentMonday = addDays(currentMonday, 7);
+      renderAll();
+    });
+    document.getElementById('thisWeekBtn').addEventListener('click', () => {
+      currentMonday = getMonday(new Date());
+      renderAll();
+    });
+
+    document.getElementById('modeToggleBtn').addEventListener('click', (e) => {
+      isParentMode = !isParentMode;
+      document.body.classList.toggle('parent-mode', isParentMode);
+      e.target.textContent = isParentMode ? '👨‍👩‍👧 家長編輯模式' : '🎒 學生打卡模式';
+      e.target.classList.toggle('btn-active', isParentMode);
+    });
+
+    document.getElementById('viewToggleBtn').addEventListener('click', (e) => {
+      onlyToday = !onlyToday;
+      e.target.textContent = onlyToday ? '📌 僅顯示今日' : '📅 顯示全週';
+      e.target.classList.toggle('btn-active', onlyToday);
+      if (onlyToday) currentMonday = getMonday(new Date());
+      renderAll();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?code=${familyCode}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('已複製專屬分享連結！');
+      } catch (err) {
+        prompt('請手動複製以下連結：', shareUrl);
+      }
+    });
+
+    document.getElementById('manualSyncBtn').addEventListener('click', () => {
+      fetchFromCloud(false);
+    });
+
+    document.getElementById('switchCodeBtn').addEventListener('click', () => {
+      const input = document.getElementById('switchCodeInput');
+      const newCode = input.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(newCode)) {
+        showToast('請輸入 6 碼英數字代碼');
+        return;
+      }
+      familyCode = newCode;
+      localStorage.setItem('annie_family_code', familyCode);
+      document.getElementById('familyCodeDisplay').textContent = familyCode;
+      updateUrlCode(familyCode);
+      input.value = '';
+      appData = { exam: appData.exam, weeks: {} };
+      fetchFromCloud(false);
+      showToast(`已切換至代碼 ${familyCode}`);
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // 100% 達標柔和提示音與彩帶動畫
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09);
+          osc.stop(ctx.currentTime + i * 0.09 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function celebrate(msg) {
+      showToast(msg);
+      playChime();
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#7fa68a', '#9b8ec7', '#e89b7c', '#7aa8c7', '#d9a05b', '#d9828b'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2.5 + Math.random() * 3.5,
+        rot: Math.random() * 360
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 4;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 120) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // 初始化與每 20 秒背景自動同步
+    initFamilyCode();
+    fetchFromCloud(false);
+    setInterval(() => {
+      if (!isSaving && !document.querySelector('.modal-backdrop.open')) {
+        fetchFromCloud(true);
+      }
+    }, 20000);
+    setInterval(renderExam, 60000);
+  </script>
+</body>
+</html>
