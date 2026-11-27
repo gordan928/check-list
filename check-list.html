@@ -221,9 +221,19 @@
       margin-top: 2px;
     }
 
+    /* 家長模式限定元素（學生模式下徹底隱藏） */
+    .parent-only {
+      display: none !important;
+    }
+    body.parent-mode .parent-only {
+      display: inline-flex !important;
+    }
+    body.parent-mode .parent-only.block-el {
+      display: flex !important;
+    }
+
     /* 家長模式摘要列 */
     .parent-banner {
-      display: none;
       background: var(--amber-soft);
       border: 1px solid #f0dbb8;
       color: #855b23;
@@ -235,9 +245,6 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-    }
-    body.parent-mode .parent-banner {
-      display: flex;
     }
 
     /* 週次導覽與進度條 */
@@ -416,14 +423,7 @@
     }
 
     .task-actions {
-      display: flex;
       gap: 4px;
-      opacity: 0.45;
-      transition: opacity 0.15s;
-    }
-    .task-item:hover .task-actions,
-    body.parent-mode .task-actions {
-      opacity: 1;
     }
     .icon-btn {
       background: transparent;
@@ -488,6 +488,18 @@
       font-size: 14px;
       font-family: inherit;
     }
+    .pin-input {
+      text-align: center;
+      font-size: 20px !important;
+      letter-spacing: 8px;
+      font-weight: 700;
+    }
+    .pin-error {
+      color: #d9534f;
+      font-size: 12.5px;
+      margin-top: 6px;
+      min-height: 18px;
+    }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -542,7 +554,8 @@
         print-color-adjust: exact;
       }
       .no-print, .sync-bar, .header, .exam-card, .parent-banner,
-      .week-progress-card, .task-actions, .add-task-btn, .toast, #confettiCanvas {
+      .week-progress-card, .task-actions, .add-task-btn, .toast, #confettiCanvas,
+      .parent-only {
         display: none !important;
       }
       .print-only { display: block !important; }
@@ -682,9 +695,9 @@
       </div>
     </div>
 
-    <!-- 家長模式摘要列 -->
-    <div class="parent-banner no-print" id="parentBanner">
-      <span>👨‍👩‍👧 <strong>家長編輯模式已開啟</strong>：可直接新增、編輯或刪除每日任務，儲存後自動同步至雲端。</span>
+    <!-- 家長模式摘要列（僅家長模式顯示） -->
+    <div class="parent-banner parent-only block-el no-print" id="parentBanner">
+      <span>🔓 <strong>家長編輯模式已解鎖</strong>：可新增、編輯或刪除任務與段考設定，完成後再點一次右上角即可鎖定。</span>
       <span id="todaySummaryText">今日進度：0 / 0 (0%)</span>
     </div>
 
@@ -700,7 +713,7 @@
           <div class="big" id="examCountdownValue">-- 天</div>
           <div class="small" id="examDateDisplay">未設定日期</div>
         </div>
-        <button class="btn-outline" id="editExamBtn">✏️ 設定段考</button>
+        <button class="btn-outline parent-only" id="editExamBtn">✏️ 設定段考</button>
       </div>
     </div>
 
@@ -743,6 +756,22 @@
       <div id="printFooterProgress">本週進度：0 / 0 項</div>
       <div>家長鼓勵欄：____________________________________</div>
       <div>家長簽名：________________</div>
+    </div>
+  </div>
+
+  <!-- 家長密碼驗證彈窗 -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width: 340px;">
+      <h3>🔒 輸入家長密碼解鎖編輯</h3>
+      <div class="form-group">
+        <label>請輸入 4 位數家長密碼</label>
+        <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" />
+        <div class="pin-error" id="pinError"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-outline" id="cancelPinBtn">取消</button>
+        <button class="btn-primary" id="confirmPinBtn">解鎖</button>
+      </div>
     </div>
   </div>
 
@@ -804,6 +833,7 @@
 
   <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbxJgI37MOIH1B3JEln8jtsEVTKM0jIQaicOV14-oJVrZZG67ap_HRWgbDkX-_WYW2l6/exec';
+    const PARENT_PIN = '1234'; // 家長解鎖密碼，可自行修改
 
     const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
 
@@ -909,8 +939,7 @@
       weeks: {}
     };
 
-    // 編輯任務暫存
-    let editingTarget = null; // { weekKey, dayIndex, taskId }
+    let editingTarget = null;
 
     function initFamilyCode() {
       const params = new URLSearchParams(window.location.search);
@@ -990,7 +1019,6 @@
           renderAll();
           setSyncStatus('online', '雲端已同步');
         } else if (json.ok && !json.found) {
-          // 雲端尚無此代碼資料，將目前預設課表上傳建立
           await pushToCloud();
         } else {
           setSyncStatus('offline', '雲端同步異常');
@@ -1044,7 +1072,6 @@
       }
     }
 
-    // 渲染段考倒數
     function renderExam() {
       const exam = appData.exam || { name: '段考', date: '', note: '' };
       document.getElementById('examTitleDisplay').textContent = exam.name || '段考倒數';
@@ -1058,7 +1085,7 @@
 
       if (!exam.date) {
         valEl.textContent = '-- 天';
-        dateEl.textContent = '點擊設定日期';
+        dateEl.textContent = '未設定日期';
         encEl.textContent = '設定段考日期，更有方向感！';
       } else {
         dateEl.textContent = `考試日：${exam.date}`;
@@ -1094,7 +1121,6 @@
       document.getElementById('printExamNote').textContent = exam.note || '';
     }
 
-    // 渲染每週課表
     function renderAll() {
       ensureCurrentWeek();
       renderExam();
@@ -1142,7 +1168,7 @@
             <div class="day-meta">${dDone}/${dTotal}</div>
           </div>
           <ul class="task-list"></ul>
-          <button class="add-task-btn" data-day="${dayIdx}">＋ 新增任務</button>
+          <button class="add-task-btn parent-only" data-day="${dayIdx}">＋ 新增任務</button>
         `;
 
         const ul = card.querySelector('.task-list');
@@ -1158,7 +1184,7 @@
               </div>
               <div class="task-text">${escapeHtml(task.text)}</div>
             </div>
-            <div class="task-actions">
+            <div class="task-actions parent-only">
               <button class="icon-btn edit-btn" title="編輯">✏️</button>
               <button class="icon-btn del-btn" title="刪除">🗑️</button>
             </div>
@@ -1180,10 +1206,12 @@
           });
 
           li.querySelector('.edit-btn').addEventListener('click', () => {
+            if (!isParentMode) return;
             openTaskModal(weekKey, dayIdx, task);
           });
 
           li.querySelector('.del-btn').addEventListener('click', () => {
+            if (!isParentMode) return;
             if (confirm(`確定要刪除「${task.text}」嗎？`)) {
               appData.weeks[weekKey][dayIdx] = tasks.filter(t => t.id !== task.id);
               renderAll();
@@ -1195,6 +1223,7 @@
         });
 
         card.querySelector('.add-task-btn').addEventListener('click', () => {
+          if (!isParentMode) return;
           openTaskModal(weekKey, dayIdx, null);
         });
 
@@ -1212,13 +1241,11 @@
       `;
       grid.appendChild(notesCard);
 
-      // 更新本週進度條
       const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
       document.getElementById('weekProgressText').textContent = `${doneTasks} / ${totalTasks} 項完成（${pct}%）`;
       document.getElementById('weekProgressFill').style.width = `${pct}%`;
       document.getElementById('printFooterProgress').textContent = `本週進度：${doneTasks} / ${totalTasks} 項（${pct}%）`;
 
-      // 更新家長模式今日摘要
       const tPct = todayTotal === 0 ? 0 : Math.round((todayDone / todayTotal) * 100);
       document.getElementById('todaySummaryText').textContent =
         todayTotal > 0 ? `今日進度：${todayDone} / ${todayTotal} (${tPct}%)` : '本週檢視不含今天';
@@ -1231,6 +1258,52 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+
+    // 家長密碼驗證邏輯
+    function setParentMode(enabled) {
+      isParentMode = enabled;
+      document.body.classList.toggle('parent-mode', isParentMode);
+      const btn = document.getElementById('modeToggleBtn');
+      btn.textContent = isParentMode ? '🔓 家長編輯模式（點擊鎖定）' : '🎒 學生打卡模式';
+      btn.classList.toggle('btn-active', isParentMode);
+    }
+
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinInput').focus(), 60);
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === PARENT_PIN) {
+        document.getElementById('pinModal').classList.remove('open');
+        setParentMode(true);
+        showToast('已解鎖家長編輯模式');
+      } else {
+        document.getElementById('pinError').textContent = '密碼錯誤，請再試一次';
+        document.getElementById('pinInput').select();
+      }
+    }
+
+    document.getElementById('modeToggleBtn').addEventListener('click', () => {
+      if (isParentMode) {
+        setParentMode(false);
+        showToast('已切換回學生打卡模式（編輯已鎖定）');
+      } else {
+        openPinModal();
+      }
+    });
+
+    document.getElementById('cancelPinBtn').addEventListener('click', () => {
+      document.getElementById('pinModal').classList.remove('open');
+    });
+
+    document.getElementById('confirmPinBtn').addEventListener('click', verifyPin);
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin();
+    });
 
     // 任務彈窗邏輯
     function openTaskModal(weekKey, dayIndex, task) {
@@ -1274,6 +1347,7 @@
 
     // 段考設定彈窗
     document.getElementById('editExamBtn').addEventListener('click', () => {
+      if (!isParentMode) return;
       const exam = appData.exam || {};
       document.getElementById('examNameInput').value = exam.name || '';
       document.getElementById('examDateInput').value = exam.date || '';
@@ -1309,13 +1383,6 @@
     document.getElementById('thisWeekBtn').addEventListener('click', () => {
       currentMonday = getMonday(new Date());
       renderAll();
-    });
-
-    document.getElementById('modeToggleBtn').addEventListener('click', (e) => {
-      isParentMode = !isParentMode;
-      document.body.classList.toggle('parent-mode', isParentMode);
-      e.target.textContent = isParentMode ? '👨‍👩‍👧 家長編輯模式' : '🎒 學生打卡模式';
-      e.target.classList.toggle('btn-active', isParentMode);
     });
 
     document.getElementById('viewToggleBtn').addEventListener('click', (e) => {
